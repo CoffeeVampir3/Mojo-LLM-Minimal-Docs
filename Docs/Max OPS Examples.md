@@ -11,6 +11,7 @@
 # limitations under the License.
 # ===----------------------------------------------------------------------=== #
 
+```python
 import max
 import torch
 from max.torch import graph_op
@@ -65,7 +66,9 @@ if __name__ == "__main__":
             print(f"  Max absolute difference: {max_diff:.2e}")
             print(f"  Mean absolute difference: {diff.mean().item():.2e}")
             print(f"  Std of differences: {diff.std().item():.2e}")
+```
 
+```python
 #!/usr/bin/env python3
 # ===----------------------------------------------------------------------=== #
 # Copyright (c) 2025, Modular Inc. All rights reserved.
@@ -135,3 +138,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+```

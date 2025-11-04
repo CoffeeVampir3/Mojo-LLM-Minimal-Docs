@@ -1,3 +1,4 @@
+```mojo
 from random import rand
 
 from algorithm import sum
@@ -81,7 +82,9 @@ def main():
 
     ptr_small.free()
     ptr_large.free()
+```
 
+```mojo
 from layout import IntTuple, Layout, print_layout
 from layout.layout import (
     blocked_product,
@@ -162,7 +165,9 @@ def main():
     use_make_layout()
     use_zipped_divide()
 
+```
 
+```mojo
 from math import sqrt
 
 
@@ -317,7 +322,9 @@ struct Complex(
 
     fn norm(self) -> Float64:
         return sqrt(self.squared_norm())
+```
 
+```mojo
 from math import iota
 from sys import num_physical_cores, simd_width_of
 
@@ -410,7 +417,9 @@ def main():
     print("Parallel speedup:", vectorized / parallelized)
 
     matrix.data.free()
+```
 
+```mojo
 """
 The code below computes the attention score for a tile of size BN x BD.
 It follows the exact arithmetic as described in the FlashAttention-2 paper
@@ -795,7 +804,9 @@ def fused_attention_gpu[
         grid_dim=(Q.shape[1]() // BD, Q.shape[0]() // BN),
         block_dim=(32),
     )
+```
 
+```mojo
 import compiler
 from runtime.asyncrt import DeviceContextPtr
 from tensor import InputTensor, OutputTensor, foreach
@@ -860,3 +871,4 @@ struct Grayscale:
 
         # Execute the conversion using parallel foreach
         foreach[color_to_grayscale, target=target, simd_width=1](img_out, ctx)
+```

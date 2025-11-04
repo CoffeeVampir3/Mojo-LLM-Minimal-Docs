@@ -1,6 +1,4 @@
-# MAX Engine Reference (Python & C only)
-
-# MAX Engine Reference (Python & C only)
+# MAX Engine Reference (Python)
 
 ## Overview
 
@@ -80,51 +78,7 @@ size_t M_sizeOf(M_Dtype)
 
 ---
 
-## 2) C API (Runtime & Execution)
-
-```c
-// Types
-M_Status, M_RuntimeConfig, M_RuntimeContext
-M_CompileConfig, M_AsyncCompiledModel, M_AsyncModel
-M_TensorSpec, M_AsyncTensorMap
-
-// Allocator
-// kSystem: immediate free, kCaching: pooled (default)
-M_setAllocatorType(M_RuntimeConfig*, M_AllocatorType);
-
-// Execution lifecycle
-M_Status *s = M_newStatus();
-M_RuntimeConfig *rc = M_newRuntimeConfig();
-M_setNumThreads(rc, 0);             // 0 = physical cores in first socket
-M_RuntimeContext *ctx = M_newRuntimeContext(rc, s);
-
-M_CompileConfig *cc = M_newCompileConfig();
-M_setModelPath(cc, path);
-M_AsyncCompiledModel *cm = M_compileModel(ctx, &cc, s);
-M_waitForCompilation(cm, s);
-
-M_AsyncModel *m = M_initModel(ctx, cm, NULL, s);
-M_AsyncTensorMap *out = M_executeModelSync(ctx, m, inputs, s);
-
-// Tensors
-M_TensorSpec *spec = M_newTensorSpec(shape, rank, dtype, "name");
-M_borrowTensorInto(tensor_map, data_ptr, spec, s);
-M_AsyncTensor *t = M_getTensorByNameFrom(out, "name", s);
-const void *data = M_getTensorData(t);
-
-// Error handling
-if (M_isError(s)) {
-    M_getError(s);
-    M_freeStatus(s);
-}
-```
-
-**Errors surface at:** `M_waitForCompilation()`, `M_waitForModel()`, `M_executeModelSync()`.
-
----
-
-## 3) Python Driver API
-
+## 2) Python Driver API
 ```python
 from max import driver
 from max.graph import Graph, TensorType, ops, DType
@@ -178,7 +132,7 @@ model.shard(devices)
 
 ---
 
-## 4) Graph Construction (Python)
+## 3) Graph Construction (Python)
 
 ### Define a Graph
 ```python
@@ -265,7 +219,7 @@ inplace_custom(name, device, values, out_types=None, parameters=None)
 
 ---
 
-## 5) Weights & Quantization (Python)
+## 4) Weights & Quantization (Python)
 
 ### Weights
 ```python
@@ -313,8 +267,7 @@ qcfg = QuantizationConfig(
 
 ---
 
-## 6) Attention & Transformers (Python)
-
+## 5) Attention & Transformers (Python)
 ```python
 # Multi-head attention
 ops.MultiheadAttention(
@@ -371,8 +324,7 @@ params = SamplingParams(
 
 ---
 
-## 7) Diagnostics (Python)
-
+## 6) Diagnostics (Python)
 ```python
 from max.diagnostics.gpu import GPUDiagContext, BackgroundRecorder
 
@@ -385,7 +337,7 @@ with BackgroundRecorder() as r:
 
 ---
 
-## 8) Important Constraints & Notes (MAX graph level)
+## 7) Important Constraints & Notes
 
 - **Devices & streams**
   - All inputs to a given op must be on the **same device**. Use `transfer_to(x, device)` to move tensors.
@@ -401,11 +353,11 @@ with BackgroundRecorder() as r:
 
 - **Layouts & contiguity**
   - Expected input layouts: **NHWC (2D)**, **NDHWC (3D)**; filter layouts: **RSCF (2D)**, **QRSCF (3D)**.
-  - Some ops may insert internal transposes if layout doesn’t match (perf overhead). Prefer creating tensors in the expected layout.
+  - Some ops may insert internal transposes if layout doesn't match (perf overhead). Prefer creating tensors in the expected layout.
   - Certain ops require **contiguous** inputs; call `.contiguous()` to avoid implicit copies.
 
 - **Weights & memory**
-  - Default allocator is **caching** in the C runtime; consider system allocator for memory-sensitive flows.
+  - Default allocator is **caching**; consider system allocator for memory-sensitive flows.
   - When using DLPack, ensure producer tensors remain alive until the consumer finishes.
 
 - **Error surfaces & debug**
@@ -414,8 +366,7 @@ with BackgroundRecorder() as r:
 
 ---
 
-## 9) Queues & Utilities (Python)
-
+## 8) Queues & Utilities (Python)
 ```python
 # Simple producer/consumer helpers (where provided)
 MAXPushQueue.put_nowait(item)
@@ -423,7 +374,6 @@ MAXPullQueue.get_nowait()
 drain_queue(pull_queue, max_items=None)
 get_blocking(pull_queue)
 ```
-
 ```python
 # Serialization (MsgPack + NumPy)
 from max.serialization import (
@@ -440,7 +390,7 @@ obj2 = msgpack.unpackb(data, object_hook=decoder)
 
 ---
 
-## 10. Python Interop
+## 9) Python Interop
 
 ### PythonObject
 ```python
